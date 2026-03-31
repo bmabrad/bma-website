@@ -5,7 +5,7 @@
     <div class="max-w-[720px] mx-auto px-6">
         <p class="text-xs font-medium uppercase tracking-wide text-sage mb-3">Coming soon</p>
         <h1 class="text-4xl font-medium text-white leading-tight mb-4">Stop doing the work AI should be doing for you</h1>
-        <p class="text-soft-sage text-base max-w-[540px] mx-auto mb-10">We build and train AI skills inside your business so you can spend more time on the work only you can do.</p>
+        <p class="text-soft-sage text-base max-w-[540px] mx-auto mb-10">We build and train AI assistants into your business so you can spend more time on the work only you can do.</p>
 
         <div class="bg-white/[0.06] border border-white/10 rounded-lg p-8 max-w-[480px] mx-auto text-left">
             <p class="font-medium text-base text-white mb-1">Get the free guide</p>
@@ -40,13 +40,13 @@
 
         <p class="mb-4">Most business owners can see the value in AI but struggle to get it working properly. The tools are powerful but complicated, and figuring it all out takes time you do not have.</p>
 
-        <p class="mb-4">We do the setup for you. You end up with AI skills that are built and trained around your business, your voice, and the way you actually work. Simple to use from day one.</p>
+        <p class="mb-4">We do the setup for you. You end up with AI assistants built and trained around your business, your voice, and the way you actually work. Simple to use from day one.</p>
 
         <div class="grid gap-6 mt-8">
             <div>
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-sage text-white font-medium text-sm mb-2">1</span>
-                <h3 class="text-lg font-medium text-slate mb-1">Choose your skills</h3>
-                <p>Pick from our library of ready-built skills across admin, marketing, sales, and more.</p>
+                <h3 class="text-lg font-medium text-slate mb-1">Choose your assistants</h3>
+                <p>Pick from our library of ready-built assistants across admin, marketing, sales, and more.</p>
             </div>
             <div>
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-sage text-white font-medium text-sm mb-2">2</span>
@@ -56,7 +56,7 @@
             <div>
                 <span class="inline-flex items-center justify-center w-8 h-8 rounded-full bg-sage text-white font-medium text-sm mb-2">3</span>
                 <h3 class="text-lg font-medium text-slate mb-1">You get time back</h3>
-                <p>Most clients save five or more hours every week once their skills are running.</p>
+                <p>Most clients save five or more hours every week once their assistants are running.</p>
             </div>
         </div>
     </div>
