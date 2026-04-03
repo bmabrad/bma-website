@@ -35,4 +35,13 @@ return [
         ],
     ],
 
+    'stripe' => [
+        'launchpad_price_id' => env('LAUNCHPAD_PRICE_ID'),
+    ],
+
+    'anthropic' => [
+        'api_key' => env('ANTHROPIC_API_KEY'),
+        'model' => env('ANTHROPIC_MODEL', 'claude-sonnet-4-20250514'),
+    ],
+
 ];
