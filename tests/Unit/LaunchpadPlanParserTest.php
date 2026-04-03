@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use App\Services\LaunchpadPlanParser;
 
 function samplePlanOutput(): string
@@ -53,9 +53,9 @@ it('detects a plan response', function () {
 
 it('parses all 5 assistants from plan output', function () {
     $parser = new LaunchpadPlanParser;
-    $session = LaunchpadSession::factory()->create(['name' => 'Fred']);
+    $task = LaunchpadTask::factory()->create(['name' => 'Fred']);
 
-    $data = $parser->parse(samplePlanOutput(), $session);
+    $data = $parser->parse(samplePlanOutput(), $task);
 
     expect($data)->not->toBeNull();
     expect($data['assistants'])->toHaveCount(5);
@@ -63,9 +63,9 @@ it('parses all 5 assistants from plan output', function () {
 
 it('extracts assistant names correctly', function () {
     $parser = new LaunchpadPlanParser;
-    $session = LaunchpadSession::factory()->create(['name' => 'Fred']);
+    $task = LaunchpadTask::factory()->create(['name' => 'Fred']);
 
-    $data = $parser->parse(samplePlanOutput(), $session);
+    $data = $parser->parse(samplePlanOutput(), $task);
     $names = array_column($data['assistants'], 'name');
 
     expect($names)->toBe(['Email Bandit', 'Priority Pilot', 'Content Caddy', 'CRM Champ', 'Workflow Wizard']);
@@ -73,36 +73,36 @@ it('extracts assistant names correctly', function () {
 
 it('extracts total time saved', function () {
     $parser = new LaunchpadPlanParser;
-    $session = LaunchpadSession::factory()->create(['name' => 'Fred']);
+    $task = LaunchpadTask::factory()->create(['name' => 'Fred']);
 
-    $data = $parser->parse(samplePlanOutput(), $session);
+    $data = $parser->parse(samplePlanOutput(), $task);
 
     expect($data['total_time_saved'])->toBe('22-35 hours per week');
 });
 
 it('extracts business name', function () {
     $parser = new LaunchpadPlanParser;
-    $session = LaunchpadSession::factory()->create(['name' => 'Fred']);
+    $task = LaunchpadTask::factory()->create(['name' => 'Fred']);
 
-    $data = $parser->parse(samplePlanOutput(), $session);
+    $data = $parser->parse(samplePlanOutput(), $task);
 
     expect($data['business_name'])->toBe('Freds Wares');
 });
 
-it('includes session token in parsed data', function () {
+it('includes task token in parsed data', function () {
     $parser = new LaunchpadPlanParser;
-    $session = LaunchpadSession::factory()->create(['name' => 'Fred']);
+    $task = LaunchpadTask::factory()->create(['name' => 'Fred']);
 
-    $data = $parser->parse(samplePlanOutput(), $session);
+    $data = $parser->parse(samplePlanOutput(), $task);
 
-    expect($data['session_token'])->toBe($session->token);
+    expect($data['session_token'])->toBe($task->token);
 });
 
 it('returns null for non-plan responses', function () {
     $parser = new LaunchpadPlanParser;
-    $session = LaunchpadSession::factory()->create(['name' => 'Fred']);
+    $task = LaunchpadTask::factory()->create(['name' => 'Fred']);
 
-    $data = $parser->parse('Just a normal chat message.', $session);
+    $data = $parser->parse('Just a normal chat message.', $task);
 
     expect($data)->toBeNull();
 });

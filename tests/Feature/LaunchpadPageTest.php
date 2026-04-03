@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 
 // Launchpad sales page tests
 it('launchpad sales page returns 200', function () {

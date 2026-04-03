@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use App\Services\LaunchpadPlanPdfService;
 use Illuminate\Support\Facades\Storage;
 
@@ -95,12 +95,12 @@ it('plan pdf template contains the total time saved', function () {
 });
 
 it('plan pdf download route works with valid token', function () {
-    $session = LaunchpadSession::factory()->create(['status' => 'active']);
+    $task = LaunchpadTask::factory()->create(['status' => 'active']);
 
     $service = app(LaunchpadPlanPdfService::class);
-    $service->generate(samplePlanData(['session_token' => $session->token]));
+    $service->generate(samplePlanData(['session_token' => $task->token]));
 
-    $response = $this->get(route('launchpad.plan-pdf', $session->token));
+    $response = $this->get(route('launchpad.plan-pdf', $task->token));
 
     $response->assertOk();
     $response->assertHeader('content-type', 'application/pdf');
@@ -113,9 +113,9 @@ it('plan pdf download route returns 404 for invalid token', function () {
 });
 
 it('plan pdf download route returns 404 when pdf has not been generated', function () {
-    $session = LaunchpadSession::factory()->create(['status' => 'active']);
+    $task = LaunchpadTask::factory()->create(['status' => 'active']);
 
-    $response = $this->get(route('launchpad.plan-pdf', $session->token));
+    $response = $this->get(route('launchpad.plan-pdf', $task->token));
 
     $response->assertNotFound();
 });
@@ -130,17 +130,17 @@ it('plan pdf file is saved to correct storage path', function () {
 });
 
 it('plan pdf downloads with business name as filename', function () {
-    $session = LaunchpadSession::factory()->create(['status' => 'active']);
+    $task = LaunchpadTask::factory()->create(['status' => 'active']);
 
     $service = app(LaunchpadPlanPdfService::class);
-    $service->generate(samplePlanData(['session_token' => $session->token]));
+    $service->generate(samplePlanData(['session_token' => $task->token]));
 
-    $response = $this->get(route('launchpad.plan-pdf', $session->token));
+    $response = $this->get(route('launchpad.plan-pdf', $task->token));
 
     $response->assertDownload('freds-wares-launchpad-plan.pdf');
 });
 
-it('multiple plans can be generated for the same session', function () {
+it('multiple plans can be generated for the same task', function () {
     $service = app(LaunchpadPlanPdfService::class);
     $token = 'multi-plan-token';
 

@@ -7,7 +7,7 @@ use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\HasMany;
 use Illuminate\Support\Str;
 
-class LaunchpadSession extends Model
+class LaunchpadTask extends Model
 {
     use HasFactory;
 
@@ -17,20 +17,21 @@ class LaunchpadSession extends Model
         'name',
         'email',
         'status',
+        'current_step',
     ];
 
     protected static function booted(): void
     {
-        static::creating(function (LaunchpadSession $session) {
-            if (empty($session->token)) {
-                $session->token = (string) Str::uuid();
+        static::creating(function (LaunchpadTask $task) {
+            if (empty($task->token)) {
+                $task->token = (string) Str::uuid();
             }
         });
     }
 
     public function messages(): HasMany
     {
-        return $this->hasMany(LaunchpadMessage::class, 'session_id')->orderBy('created_at');
+        return $this->hasMany(LaunchpadMessage::class, 'task_id')->orderBy('created_at');
     }
 
     public function markCompleted(): void

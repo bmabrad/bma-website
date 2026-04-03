@@ -1,18 +1,18 @@
 <?php
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 
 it('excessive messages in short period are throttled', function () {
-    $session = LaunchpadSession::factory()->create(['status' => 'active']);
+    $task = LaunchpadTask::factory()->create(['status' => 'active']);
 
     // Simulate hitting the rate limit (30 requests per minute)
     for ($i = 0; $i < 30; $i++) {
-        $this->postJson(route('launchpad.message', $session->token), [
+        $this->postJson(route('launchpad.message', $task->token), [
             'message' => "Message $i",
         ]);
     }
 
-    $response = $this->postJson(route('launchpad.message', $session->token), [
+    $response = $this->postJson(route('launchpad.message', $task->token), [
         'message' => 'One too many',
     ]);
 
@@ -20,15 +20,15 @@ it('excessive messages in short period are throttled', function () {
 });
 
 it('throttled user sees a friendly message not an error', function () {
-    $session = LaunchpadSession::factory()->create(['status' => 'active']);
+    $task = LaunchpadTask::factory()->create(['status' => 'active']);
 
     for ($i = 0; $i < 30; $i++) {
-        $this->postJson(route('launchpad.message', $session->token), [
+        $this->postJson(route('launchpad.message', $task->token), [
             'message' => "Message $i",
         ]);
     }
 
-    $response = $this->postJson(route('launchpad.message', $session->token), [
+    $response = $this->postJson(route('launchpad.message', $task->token), [
         'message' => 'One too many',
     ]);
 

@@ -1,7 +1,7 @@
 {{-- Chat box: 600px max, full width on mobile --}}
 <div style="width: 100%; max-width: 600px; padding-left: 1em; padding-right: 1em;">
     @if($readOnly)
-        <div class="text-sm text-mid-blue bg-off-white border border-soft-sage rounded-md px-4 py-2 mb-3 text-center">This session has been completed and is read-only.</div>
+        <div class="text-sm text-mid-blue bg-off-white border border-soft-sage rounded-md px-4 py-2 mb-3 text-center">This task has been completed and is read-only.</div>
     @endif
 
     {{-- Chat history --}}
@@ -58,7 +58,7 @@
         <form wire:submit="sendMessage" class="flex gap-2 items-end" style="margin-top: 1em;">
             <textarea
                 wire:model="input"
-                placeholder="Type your message..."
+                placeholder=""
                 rows="2"
                 class="flex-1 px-4 py-3 bg-white border border-[#333] rounded-xl text-sm text-slate outline-none focus:border-sage resize-none"
                 @if($isStreaming) disabled @endif
@@ -107,4 +107,11 @@
     window.addEventListener('scroll-chat', function() {
         setTimeout(scrollChat, 50);
     });
+
+    // Auto-greeting: trigger the API call after the page has loaded
+    @if($needsGreeting)
+        document.addEventListener('livewire:initialized', function() {
+            @this.fetchGreeting();
+        });
+    @endif
 </script>

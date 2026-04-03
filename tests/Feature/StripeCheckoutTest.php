@@ -1,6 +1,6 @@
 <?php
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use Laravel\Cashier\Cashier;
 
 it('checkout page redirects to stripe with correct price', function () {
@@ -10,7 +10,7 @@ it('checkout page redirects to stripe with correct price', function () {
     $response->assertSessionHas('_stripe_checkout');
 })->skip('Requires live Stripe API key');
 
-it('successful payment webhook creates a launchpad session', function () {
+it('successful payment webhook creates a launchpad task', function () {
     $payload = webhookPayload();
 
     $response = $this->postJson(route('launchpad.webhook'), $payload, [
@@ -18,7 +18,7 @@ it('successful payment webhook creates a launchpad session', function () {
     ]);
 
     $response->assertOk();
-    $this->assertDatabaseHas('launchpad_sessions', [
+    $this->assertDatabaseHas('launchpad_tasks', [
         'email' => 'buyer@example.com',
     ]);
 });
@@ -30,8 +30,8 @@ it('successful payment webhook stores the buyers email', function () {
         'HTTP_STRIPE_SIGNATURE' => 'test_signature',
     ]);
 
-    $session = LaunchpadSession::first();
-    expect($session->email)->toBe('test@example.com');
+    $task = LaunchpadTask::first();
+    expect($task->email)->toBe('test@example.com');
 });
 
 it('successful payment webhook stores the stripe payment id', function () {
@@ -41,34 +41,34 @@ it('successful payment webhook stores the stripe payment id', function () {
         'HTTP_STRIPE_SIGNATURE' => 'test_signature',
     ]);
 
-    $session = LaunchpadSession::first();
-    expect($session->stripe_payment_id)->toBe('cs_test_unique123');
+    $task = LaunchpadTask::first();
+    expect($task->stripe_payment_id)->toBe('cs_test_unique123');
 });
 
-it('session created by webhook has a unique token', function () {
+it('task created by webhook has a unique token', function () {
     $payload = webhookPayload();
 
     $this->postJson(route('launchpad.webhook'), $payload, [
         'HTTP_STRIPE_SIGNATURE' => 'test_signature',
     ]);
 
-    $session = LaunchpadSession::first();
-    expect($session->token)->not->toBeNull()
-        ->and(strlen($session->token))->toBe(36);
+    $task = LaunchpadTask::first();
+    expect($task->token)->not->toBeNull()
+        ->and(strlen($task->token))->toBe(36);
 });
 
-it('session created by webhook has status of active', function () {
+it('task created by webhook has status of active', function () {
     $payload = webhookPayload();
 
     $this->postJson(route('launchpad.webhook'), $payload, [
         'HTTP_STRIPE_SIGNATURE' => 'test_signature',
     ]);
 
-    $session = LaunchpadSession::first();
-    expect($session->status)->toBe('active');
+    $task = LaunchpadTask::first();
+    expect($task->status)->toBe('active');
 });
 
-it('duplicate webhook events do not create duplicate sessions', function () {
+it('duplicate webhook events do not create duplicate tasks', function () {
     $payload = webhookPayload(['id' => 'cs_test_duplicate']);
 
     $this->postJson(route('launchpad.webhook'), $payload, [
@@ -78,17 +78,17 @@ it('duplicate webhook events do not create duplicate sessions', function () {
         'HTTP_STRIPE_SIGNATURE' => 'test_signature',
     ]);
 
-    expect(LaunchpadSession::count())->toBe(1);
+    expect(LaunchpadTask::count())->toBe(1);
 });
 
-it('failed payment webhook does not create a session', function () {
+it('failed payment webhook does not create a task', function () {
     $payload = webhookPayload(eventType: 'checkout.session.expired');
 
     $this->postJson(route('launchpad.webhook'), $payload, [
         'HTTP_STRIPE_SIGNATURE' => 'test_signature',
     ]);
 
-    expect(LaunchpadSession::count())->toBe(0);
+    expect(LaunchpadTask::count())->toBe(0);
 });
 
 it('webhook with invalid payload returns 400', function () {

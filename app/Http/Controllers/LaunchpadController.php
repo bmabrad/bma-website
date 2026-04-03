@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\LaunchpadTask;
 use App\Services\LaunchpadPlanPdfService;
 use Laravel\Cashier\Checkout;
 
@@ -35,10 +36,10 @@ class LaunchpadController extends Controller
             return redirect()->route('launchpad');
         }
 
-        $session = \App\Models\LaunchpadSession::where('stripe_payment_id', $stripeSessionId)->first();
+        $task = LaunchpadTask::where('stripe_payment_id', $stripeSessionId)->first();
 
-        if ($session) {
-            return redirect()->route('launchpad.chat', $session->token);
+        if ($task) {
+            return redirect()->route('launchpad.chat', $task->token);
         }
 
         // Webhook may not have fired yet — show a waiting page that polls
@@ -49,10 +50,10 @@ class LaunchpadController extends Controller
     {
         $stripeSessionId = request()->query('session_id');
 
-        $session = \App\Models\LaunchpadSession::where('stripe_payment_id', $stripeSessionId)->first();
+        $task = LaunchpadTask::where('stripe_payment_id', $stripeSessionId)->first();
 
-        if ($session) {
-            return response()->json(['redirect' => route('launchpad.chat', $session->token)]);
+        if ($task) {
+            return response()->json(['redirect' => route('launchpad.chat', $task->token)]);
         }
 
         return response()->json(['redirect' => null]);
@@ -60,23 +61,22 @@ class LaunchpadController extends Controller
 
     public function message(string $token)
     {
-        $session = \App\Models\LaunchpadSession::where('token', $token)->firstOrFail();
+        $task = LaunchpadTask::where('token', $token)->firstOrFail();
 
-        if ($session->status !== 'active') {
-            return response()->json(['error' => 'Session is not active'], 403);
+        if ($task->status !== 'active') {
+            return response()->json(['error' => 'Task is not active'], 403);
         }
 
         $validated = request()->validate([
             'message' => 'required|string|max:10000',
         ]);
 
-        // Message handling will be implemented in the Claude API epic
         return response()->json(['status' => 'received']);
     }
 
     public function planPdf(string $token, LaunchpadPlanPdfService $pdfService)
     {
-        $session = \App\Models\LaunchpadSession::where('token', $token)->firstOrFail();
+        $task = LaunchpadTask::where('token', $token)->firstOrFail();
 
         $path = $pdfService->getLatestPlan($token);
 
@@ -91,16 +91,16 @@ class LaunchpadController extends Controller
 
     public function chat(string $token)
     {
-        $session = \App\Models\LaunchpadSession::where('token', $token)->firstOrFail();
+        $task = LaunchpadTask::where('token', $token)->firstOrFail();
 
-        if ($session->status === 'pending') {
-            $session->update(['status' => 'active']);
+        if ($task->status === 'pending') {
+            $task->update(['status' => 'active']);
         }
 
-        $readOnly = $session->status === 'completed';
+        $readOnly = $task->status === 'completed';
 
         return view('launchpad.chat', [
-            'session' => $session,
+            'task' => $task,
             'readOnly' => $readOnly,
         ]);
     }
