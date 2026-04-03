@@ -11,9 +11,9 @@ class LaunchpadController extends Controller
         return view('launchpad');
     }
 
-    public function doneForYou()
+    public function fastTrack()
     {
-        return view('done-for-you');
+        return view('fast-track');
     }
 
     public function checkout()
@@ -28,9 +28,6 @@ class LaunchpadController extends Controller
 
     public function success()
     {
-        // After payment, Stripe redirects here with session_id
-        // The webhook will have already created the LaunchpadSession
-        // Look up the session by Stripe checkout session ID and redirect to the chat
         $stripeSessionId = request()->query('session_id');
 
         if (! $stripeSessionId) {
@@ -39,13 +36,25 @@ class LaunchpadController extends Controller
 
         $session = \App\Models\LaunchpadSession::where('stripe_payment_id', $stripeSessionId)->first();
 
-        if (! $session) {
-            // Webhook may not have fired yet — show a waiting message
-            return redirect()->route('launchpad')
-                ->with('success', 'Payment received. You will receive access shortly.');
+        if ($session) {
+            return redirect()->route('launchpad.chat', $session->token);
         }
 
-        return redirect()->route('launchpad.chat', $session->token);
+        // Webhook may not have fired yet — show a waiting page that polls
+        return view('launchpad.waiting', ['stripeSessionId' => $stripeSessionId]);
+    }
+
+    public function checkSession()
+    {
+        $stripeSessionId = request()->query('session_id');
+
+        $session = \App\Models\LaunchpadSession::where('stripe_payment_id', $stripeSessionId)->first();
+
+        if ($session) {
+            return response()->json(['redirect' => route('launchpad.chat', $session->token)]);
+        }
+
+        return response()->json(['redirect' => null]);
     }
 
     public function message(string $token)

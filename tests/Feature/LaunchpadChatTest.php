@@ -15,7 +15,7 @@ it('chat page displays empty conversation for new session', function () {
     $session = LaunchpadSession::factory()->create(['status' => 'active']);
 
     Livewire::test(LaunchpadChat::class, ['session' => $session])
-        ->assertSee('AI Assistant Launchpad')
+        ->assertSee('Type your message')
         ->assertDontSee('user-message')
         ->assertDontSee('assistant-message');
 });
@@ -70,10 +70,6 @@ it('messages display in correct chronological order', function () {
 it('sending a message stores the user message in the database', function () {
     $session = LaunchpadSession::factory()->create(['status' => 'active']);
 
-    Http::fake([
-        'api.anthropic.com/*' => Http::response(claudeApiResponse('Reply')),
-    ]);
-
     Livewire::test(LaunchpadChat::class, ['session' => $session])
         ->set('input', 'Hello world')
         ->call('sendMessage');
@@ -85,7 +81,17 @@ it('sending a message stores the user message in the database', function () {
     ]);
 });
 
-it('sending a message returns an assistant response', function () {
+it('sending a message shows user message immediately and sets streaming', function () {
+    $session = LaunchpadSession::factory()->create(['status' => 'active']);
+
+    Livewire::test(LaunchpadChat::class, ['session' => $session])
+        ->set('input', 'Hello')
+        ->call('sendMessage')
+        ->assertSee('Hello')
+        ->assertSet('isStreaming', true);
+});
+
+it('fetch response returns an assistant response', function () {
     $session = LaunchpadSession::factory()->create(['status' => 'active']);
 
     Http::fake([
@@ -95,6 +101,7 @@ it('sending a message returns an assistant response', function () {
     Livewire::test(LaunchpadChat::class, ['session' => $session])
         ->set('input', 'Hello')
         ->call('sendMessage')
+        ->call('fetchResponse', 'Hello')
         ->assertSee('Hello back!');
 });
 
@@ -107,7 +114,8 @@ it('assistant response is stored in the database', function () {
 
     Livewire::test(LaunchpadChat::class, ['session' => $session])
         ->set('input', 'Hello')
-        ->call('sendMessage');
+        ->call('sendMessage')
+        ->call('fetchResponse', 'Hello');
 
     $this->assertDatabaseHas('launchpad_messages', [
         'session_id' => $session->id,
@@ -129,10 +137,6 @@ it('long messages are handled without truncation', function () {
     $session = LaunchpadSession::factory()->create(['status' => 'active']);
     $longMessage = str_repeat('a', 5000);
 
-    Http::fake([
-        'api.anthropic.com/*' => Http::response(claudeApiResponse('Got it')),
-    ]);
-
     Livewire::test(LaunchpadChat::class, ['session' => $session])
         ->set('input', $longMessage)
         ->call('sendMessage');
@@ -146,10 +150,6 @@ it('long messages are handled without truncation', function () {
 
 it('chat input is cleared after sending a message', function () {
     $session = LaunchpadSession::factory()->create(['status' => 'active']);
-
-    Http::fake([
-        'api.anthropic.com/*' => Http::response(claudeApiResponse('Reply')),
-    ]);
 
     Livewire::test(LaunchpadChat::class, ['session' => $session])
         ->set('input', 'Hello')
@@ -167,6 +167,7 @@ it('error state displays if claude api call fails', function () {
     Livewire::test(LaunchpadChat::class, ['session' => $session])
         ->set('input', 'Hello')
         ->call('sendMessage')
+        ->call('fetchResponse', 'Hello')
         ->assertSet('error', true);
 });
 
@@ -180,10 +181,13 @@ it('can retry after an api error', function () {
     $component = Livewire::test(LaunchpadChat::class, ['session' => $session])
         ->set('input', 'Hello')
         ->call('sendMessage')
-        ->assertSet('error', true);
+        ->call('fetchResponse', 'Hello')
+        ->assertSet('error', true)
+        ->assertSet('isStreaming', false);
 
-    // Retry
-    $component->call('retry')
+    // Retry — second call in sequence succeeds
+    $component
+        ->call('fetchResponse', 'Hello')
         ->assertSet('error', false)
         ->assertSee('Success on retry');
 });

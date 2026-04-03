@@ -37,33 +37,33 @@ it('launchpad sales page contains a buy button', function () {
     $response->assertSee('Get started');
 });
 
-// DFY page tests
-it('dfy page returns 200', function () {
-    $response = $this->get(route('done-for-you'));
+// Fast Track page tests
+it('fast track page returns 200', function () {
+    $response = $this->get(route('fast-track'));
 
     $response->assertOk();
 });
 
-it('dfy page displays correct pricing', function () {
-    $response = $this->get(route('done-for-you'));
+it('fast track page displays correct pricing', function () {
+    $response = $this->get(route('fast-track'));
 
     $response->assertSee('$990');
 });
 
-it('dfy page contains what you get section', function () {
-    $response = $this->get(route('done-for-you'));
+it('fast track page contains what you get section', function () {
+    $response = $this->get(route('fast-track'));
 
     $response->assertSee('5 assistants chosen for where you lose the most time');
 });
 
-it('dfy page contains how it works section', function () {
-    $response = $this->get(route('done-for-you'));
+it('fast track page contains how it works section', function () {
+    $response = $this->get(route('fast-track'));
 
     $response->assertSee('How it works');
 });
 
-it('dfy page contains a cta', function () {
-    $response = $this->get(route('done-for-you'));
+it('fast track page contains a cta', function () {
+    $response = $this->get(route('fast-track'));
 
     $response->assertSee('Get in touch');
 });

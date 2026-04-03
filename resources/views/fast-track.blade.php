@@ -3,7 +3,7 @@
 @section('content')
 <section class="bg-slate text-white py-16 text-center">
     <div class="max-w-[720px] mx-auto px-6">
-        <p class="text-xs font-medium uppercase tracking-wide text-sage mb-3">Done for you</p>
+        <p class="text-xs font-medium uppercase tracking-wide text-sage mb-3">The Fast Track</p>
         <h1 class="text-4xl font-medium text-white leading-tight mb-4">We build and train 5 AI assistants for your business</h1>
         <p class="text-soft-sage text-base max-w-[540px] mx-auto mb-6">You already know AI can help your business. The problem is finding the time to figure it all out. We do it for you.</p>
         <p class="text-3xl font-medium text-sage">$990</p>
@@ -20,7 +20,7 @@
             </li>
             <li class="flex gap-3 text-mid-blue text-sm">
                 <span class="text-sage flex-shrink-0">&#10003;</span>
-                Everything built and trained across 4 short sessions
+                Everything built and trained across just 2 sessions
             </li>
             <li class="flex gap-3 text-mid-blue text-sm">
                 <span class="text-sage flex-shrink-0">&#10003;</span>
@@ -50,7 +50,7 @@
                 <div class="flex-shrink-0 w-8 h-8 bg-sage/10 text-sage rounded-full flex items-center justify-center text-sm font-medium">2</div>
                 <div>
                     <h3 class="text-base font-medium text-slate mb-1">We build and train</h3>
-                    <p class="text-mid-blue text-sm">We build and train all 5 assistants together across two to three weeks. Everything is set up around your business, your voice, and the way you work.</p>
+                    <p class="text-mid-blue text-sm">We build and train all 5 assistants across just 2 sessions. Your highest priority assistant is up and running in the first session, and all 5 are done by the second. Everything is set up around your business, your voice, and the way you work.</p>
                 </div>
             </div>
 
