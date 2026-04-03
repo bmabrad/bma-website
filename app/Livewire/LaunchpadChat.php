@@ -6,6 +6,8 @@ use App\Exceptions\ClaudeApiException;
 use App\Models\LaunchpadMessage;
 use App\Models\LaunchpadSession;
 use App\Services\ClaudeApiService;
+use App\Services\LaunchpadPlanParser;
+use App\Services\LaunchpadPlanPdfService;
 use Livewire\Component;
 
 class LaunchpadChat extends Component
@@ -15,6 +17,7 @@ class LaunchpadChat extends Component
     public bool $isStreaming = false;
     public bool $error = false;
     public bool $readOnly = false;
+    public ?string $planPdfUrl = null;
 
     public function mount(LaunchpadSession $session): void
     {
@@ -23,6 +26,14 @@ class LaunchpadChat extends Component
 
         if ($session->messages->isEmpty() && ! $this->readOnly) {
             $this->input = "Hi, I'm ready to get started!";
+        }
+
+        // Check if a plan PDF already exists, or generate from existing messages
+        $pdfService = app(LaunchpadPlanPdfService::class);
+        if ($pdfService->getLatestPlan($session->token)) {
+            $this->planPdfUrl = route('launchpad.plan-pdf', $session->token);
+        } else {
+            $this->tryGeneratePlanFromHistory();
         }
     }
 
@@ -67,6 +78,10 @@ class LaunchpadChat extends Component
 
             $this->session->load('messages');
             $this->error = false;
+
+            // Check if this is a Step 4 plan response and generate PDF
+            $this->tryGeneratePlanPdf($response);
+
             $this->dispatch('scroll-chat');
         } catch (ClaudeApiException $e) {
             $this->error = true;
@@ -94,6 +109,36 @@ class LaunchpadChat extends Component
         $this->isStreaming = true;
 
         $this->js('$wire.fetchResponse("' . addslashes($lastUserMessage->content) . '")');
+    }
+
+    private function tryGeneratePlanFromHistory(): void
+    {
+        $parser = app(LaunchpadPlanParser::class);
+
+        foreach ($this->session->messages->where('role', 'assistant') as $message) {
+            if ($parser->isPlanResponse($message->content)) {
+                $this->tryGeneratePlanPdf($message->content);
+                break;
+            }
+        }
+    }
+
+    private function tryGeneratePlanPdf(string $response): void
+    {
+        $parser = app(LaunchpadPlanParser::class);
+        $planData = $parser->parse($response, $this->session);
+
+        if (! $planData) {
+            return;
+        }
+
+        try {
+            $pdfService = app(LaunchpadPlanPdfService::class);
+            $pdfService->generate($planData);
+            $this->planPdfUrl = route('launchpad.plan-pdf', $this->session->token);
+        } catch (\Throwable) {
+            // PDF generation failure should not break the chat
+        }
     }
 
     public function render()

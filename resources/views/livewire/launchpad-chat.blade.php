@@ -40,6 +40,12 @@
         @endif
     </div>
 
+    @if($planPdfUrl)
+        <div style="margin-top: 0.75rem; text-align: center;">
+            <a href="{{ $planPdfUrl }}" target="_blank" rel="noopener" style="display: inline-block; padding: 0.5rem 1.25rem; background: #7AA08A; color: #fff; border-radius: 0.5rem; font-size: 0.875rem; font-weight: 500; text-decoration: none;">Download your Launchpad Plan (PDF)</a>
+        </div>
+    @endif
+
     @if($error)
         <div style="margin-top: 0.75rem; font-size: 0.875rem; color: #ef4444; text-align: center;">
             Something went wrong.

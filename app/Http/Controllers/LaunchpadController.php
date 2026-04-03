@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\LaunchpadPlanPdfService;
 use Laravel\Cashier\Checkout;
 
 class LaunchpadController extends Controller
@@ -71,6 +72,21 @@ class LaunchpadController extends Controller
 
         // Message handling will be implemented in the Claude API epic
         return response()->json(['status' => 'received']);
+    }
+
+    public function planPdf(string $token, LaunchpadPlanPdfService $pdfService)
+    {
+        $session = \App\Models\LaunchpadSession::where('token', $token)->firstOrFail();
+
+        $path = $pdfService->getLatestPlan($token);
+
+        if (! $path) {
+            abort(404);
+        }
+
+        return response()->download($path, basename($path), [
+            'Content-Type' => 'application/pdf',
+        ]);
     }
 
     public function chat(string $token)
