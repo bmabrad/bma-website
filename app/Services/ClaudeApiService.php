@@ -51,7 +51,10 @@ class ClaudeApiService
 
         $prompt = file_get_contents($fullPath);
 
-        return str_replace('{{BUYER_NAME}}', $task->name, $prompt);
+        $prompt = str_replace('{{BUYER_NAME}}', $task->name, $prompt);
+        $prompt = str_replace('{{BUYER_EMAIL}}', $task->email, $prompt);
+
+        return $prompt;
     }
 
     private function buildMessages(LaunchpadTask $task, ?string $userMessage = null): array
