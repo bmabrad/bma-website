@@ -2,7 +2,7 @@
 
 namespace App\Services;
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 
 class LaunchpadPlanParser
 {
@@ -19,7 +19,7 @@ class LaunchpadPlanParser
     /**
      * Parse the plan data from the assistant's structured response.
      */
-    public function parse(string $content, LaunchpadSession $session): ?array
+    public function parse(string $content, LaunchpadTask $task): ?array
     {
         if (! $this->isPlanResponse($content)) {
             return null;
@@ -32,10 +32,10 @@ class LaunchpadPlanParser
         }
 
         return [
-            'buyer_name' => $session->name ?? 'Valued Customer',
-            'business_name' => $this->parseBusiness($content, 'name') ?? $session->name . "'s Business",
+            'buyer_name' => $task->name ?? 'Valued Customer',
+            'business_name' => $this->parseBusiness($content, 'name') ?? $task->name . "'s Business",
             'business_description' => $this->parseBusiness($content, 'description') ?? '',
-            'session_token' => $session->token,
+            'session_token' => $task->token,
             'assistants' => $assistants,
             'total_time_saved' => $this->parseTotalTimeSaved($content) ?? $this->calculateTotalTimeSaved($assistants),
         ];

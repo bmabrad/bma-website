@@ -2,13 +2,13 @@
 
 namespace Database\Factories;
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use Illuminate\Database\Eloquent\Factories\Factory;
 use Illuminate\Support\Str;
 
-class LaunchpadSessionFactory extends Factory
+class LaunchpadTaskFactory extends Factory
 {
-    protected $model = LaunchpadSession::class;
+    protected $model = LaunchpadTask::class;
 
     public function definition(): array
     {

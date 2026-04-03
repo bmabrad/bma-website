@@ -4,7 +4,7 @@ namespace App\Livewire;
 
 use App\Exceptions\ClaudeApiException;
 use App\Models\LaunchpadMessage;
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use App\Services\ClaudeApiService;
 use App\Services\LaunchpadPlanParser;
 use App\Services\LaunchpadPlanPdfService;
@@ -12,28 +12,59 @@ use Livewire\Component;
 
 class LaunchpadChat extends Component
 {
-    public LaunchpadSession $session;
+    public LaunchpadTask $task;
     public string $input = '';
     public bool $isStreaming = false;
+    public bool $needsGreeting = false;
     public bool $error = false;
     public bool $readOnly = false;
     public ?string $planPdfUrl = null;
 
-    public function mount(LaunchpadSession $session): void
+    public function mount(LaunchpadTask $task): void
     {
-        $this->session = $session;
-        $this->readOnly = $session->status === 'completed';
+        $this->task = $task;
+        $this->readOnly = $task->status === 'completed';
 
-        if ($session->messages->isEmpty() && ! $this->readOnly) {
-            $this->input = "Hi, I'm ready to get started!";
+        // Auto-greeting: if the task has no messages and is not read-only,
+        // flag it so the greeting is triggered asynchronously after the page loads
+        if ($task->messages->isEmpty() && ! $this->readOnly) {
+            $this->needsGreeting = true;
+            $this->isStreaming = true;
         }
 
         // Check if a plan PDF already exists, or generate from existing messages
         $pdfService = app(LaunchpadPlanPdfService::class);
-        if ($pdfService->getLatestPlan($session->token)) {
-            $this->planPdfUrl = route('launchpad.plan-pdf', $session->token);
+        if ($pdfService->getLatestPlan($task->token)) {
+            $this->planPdfUrl = route('launchpad.plan-pdf', $task->token);
         } else {
             $this->tryGeneratePlanFromHistory();
+        }
+    }
+
+    public function fetchGreeting(): void
+    {
+        if (! $this->needsGreeting) {
+            return;
+        }
+
+        $this->needsGreeting = false;
+
+        try {
+            $service = app(ClaudeApiService::class);
+            $response = $service->chat($this->task);
+
+            $this->task->messages()->create([
+                'role' => 'assistant',
+                'content' => $response,
+            ]);
+
+            $this->task->load('messages');
+            $this->error = false;
+            $this->dispatch('scroll-chat');
+        } catch (ClaudeApiException $e) {
+            $this->error = true;
+        } finally {
+            $this->isStreaming = false;
         }
     }
 
@@ -52,12 +83,12 @@ class LaunchpadChat extends Component
         $this->error = false;
 
         // Store user message immediately so it renders
-        $this->session->messages()->create([
+        $this->task->messages()->create([
             'role' => 'user',
             'content' => $userInput,
         ]);
 
-        $this->session->load('messages');
+        $this->task->load('messages');
         $this->isStreaming = true;
 
         // Trigger a second request to fetch the API response
@@ -69,14 +100,14 @@ class LaunchpadChat extends Component
     {
         try {
             $service = app(ClaudeApiService::class);
-            $response = $service->chat($this->session, $userInput);
+            $response = $service->chat($this->task, $userInput);
 
-            $this->session->messages()->create([
+            $this->task->messages()->create([
                 'role' => 'assistant',
                 'content' => $response,
             ]);
 
-            $this->session->load('messages');
+            $this->task->load('messages');
             $this->error = false;
 
             // Check if this is a Step 4 plan response and generate PDF
@@ -96,7 +127,7 @@ class LaunchpadChat extends Component
             return;
         }
 
-        $lastUserMessage = $this->session->messages()
+        $lastUserMessage = $this->task->messages()
             ->where('role', 'user')
             ->latest('created_at')
             ->first();
@@ -115,7 +146,7 @@ class LaunchpadChat extends Component
     {
         $parser = app(LaunchpadPlanParser::class);
 
-        foreach ($this->session->messages->where('role', 'assistant') as $message) {
+        foreach ($this->task->messages->where('role', 'assistant') as $message) {
             if ($parser->isPlanResponse($message->content)) {
                 $this->tryGeneratePlanPdf($message->content);
                 break;
@@ -126,7 +157,7 @@ class LaunchpadChat extends Component
     private function tryGeneratePlanPdf(string $response): void
     {
         $parser = app(LaunchpadPlanParser::class);
-        $planData = $parser->parse($response, $this->session);
+        $planData = $parser->parse($response, $this->task);
 
         if (! $planData) {
             return;
@@ -135,7 +166,7 @@ class LaunchpadChat extends Component
         try {
             $pdfService = app(LaunchpadPlanPdfService::class);
             $pdfService->generate($planData);
-            $this->planPdfUrl = route('launchpad.plan-pdf', $this->session->token);
+            $this->planPdfUrl = route('launchpad.plan-pdf', $this->task->token);
         } catch (\Throwable) {
             // PDF generation failure should not break the chat
         }
@@ -144,7 +175,7 @@ class LaunchpadChat extends Component
     public function render()
     {
         return view('livewire.launchpad-chat', [
-            'messages' => $this->session->messages,
+            'messages' => $this->task->messages,
         ]);
     }
 }

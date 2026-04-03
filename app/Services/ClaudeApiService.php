@@ -3,15 +3,15 @@
 namespace App\Services;
 
 use App\Exceptions\ClaudeApiException;
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use Illuminate\Support\Facades\Http;
 
 class ClaudeApiService
 {
-    public function chat(LaunchpadSession $session, string $userMessage): string
+    public function chat(LaunchpadTask $task, ?string $userMessage = null): string
     {
-        $systemPrompt = $this->getSystemPrompt($session);
-        $messages = $this->buildMessages($session, $userMessage);
+        $systemPrompt = $this->getSystemPrompt($task);
+        $messages = $this->buildMessages($task, $userMessage);
 
         $response = Http::withHeaders([
             'x-api-key' => config('services.anthropic.api_key'),
@@ -40,7 +40,7 @@ class ClaudeApiService
         return $content;
     }
 
-    public function getSystemPrompt(LaunchpadSession $session): string
+    public function getSystemPrompt(LaunchpadTask $task): string
     {
         $path = config('services.launchpad.system_prompt_path', 'storage/app/launchpad/system_prompt.md');
         $fullPath = base_path($path);
@@ -51,14 +51,23 @@ class ClaudeApiService
 
         $prompt = file_get_contents($fullPath);
 
-        return str_replace('{{BUYER_NAME}}', $session->name, $prompt);
+        return str_replace('{{BUYER_NAME}}', $task->name, $prompt);
     }
 
-    private function buildMessages(LaunchpadSession $session, string $userMessage): array
+    private function buildMessages(LaunchpadTask $task, ?string $userMessage = null): array
     {
-        $history = $session->messages->map(fn ($msg) => $msg->toClaudeFormat())->toArray();
+        $history = $task->messages->map(fn ($msg) => $msg->toClaudeFormat())->toArray();
 
-        $history[] = ['role' => 'user', 'content' => $userMessage];
+        if ($userMessage !== null) {
+            $history[] = ['role' => 'user', 'content' => $userMessage];
+        }
+
+        // Claude API requires at least one user message.
+        // For auto-greeting (no history, no user message), send a
+        // minimal prompt so Mia delivers her opening message.
+        if (empty($history)) {
+            $history[] = ['role' => 'user', 'content' => 'Hi'];
+        }
 
         return $history;
     }

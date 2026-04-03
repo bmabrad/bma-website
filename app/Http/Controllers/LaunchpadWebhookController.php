@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use Illuminate\Http\Request;
 use Illuminate\Http\JsonResponse;
 
@@ -28,14 +28,14 @@ class LaunchpadWebhookController extends Controller
             return response()->json(['error' => 'Missing session ID'], 400);
         }
 
-        // Idempotency: skip if session already exists for this payment
-        if (LaunchpadSession::where('stripe_payment_id', $stripePaymentId)->exists()) {
+        // Idempotency: skip if task already exists for this payment
+        if (LaunchpadTask::where('stripe_payment_id', $stripePaymentId)->exists()) {
             return response()->json(['status' => 'duplicate']);
         }
 
         $customerDetails = $stripeSession['customer_details'] ?? [];
 
-        LaunchpadSession::create([
+        LaunchpadTask::create([
             'stripe_payment_id' => $stripePaymentId,
             'name' => $customerDetails['name'] ?? 'Unknown',
             'email' => $customerDetails['email'] ?? 'unknown@example.com',

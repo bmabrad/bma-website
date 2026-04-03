@@ -13,13 +13,13 @@ return new class extends Migration
     {
         Schema::create('launchpad_messages', function (Blueprint $table) {
             $table->id();
-            $table->foreignId('session_id')->constrained('launchpad_sessions')->cascadeOnDelete();
+            $table->foreignId('task_id')->constrained('launchpad_tasks')->cascadeOnDelete();
             $table->enum('role', ['user', 'assistant']);
             $table->longText('content');
             $table->unsignedTinyInteger('step')->nullable();
             $table->timestamp('created_at')->nullable();
 
-            $table->index(['session_id', 'created_at']);
+            $table->index(['task_id', 'created_at']);
         });
     }
 

@@ -3,7 +3,7 @@
 namespace Database\Factories;
 
 use App\Models\LaunchpadMessage;
-use App\Models\LaunchpadSession;
+use App\Models\LaunchpadTask;
 use Illuminate\Database\Eloquent\Factories\Factory;
 
 class LaunchpadMessageFactory extends Factory
@@ -13,7 +13,7 @@ class LaunchpadMessageFactory extends Factory
     public function definition(): array
     {
         return [
-            'session_id' => LaunchpadSession::factory(),
+            'task_id' => LaunchpadTask::factory(),
             'role' => fake()->randomElement(['user', 'assistant']),
             'content' => fake()->paragraph(),
             'step' => null,

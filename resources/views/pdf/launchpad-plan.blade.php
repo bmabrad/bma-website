@@ -88,7 +88,7 @@
         </div>
 
         <div class="session-link">
-            Return to your session anytime: <a href="https://buildmyassistant.co/launchpad/{{ $session_token }}">buildmyassistant.co/launchpad/{{ $session_token }}</a>
+            Return anytime: <a href="https://buildmyassistant.co/launchpad/{{ $session_token }}">buildmyassistant.co/launchpad/{{ $session_token }}</a>
         </div>
 
         <div class="next-steps">

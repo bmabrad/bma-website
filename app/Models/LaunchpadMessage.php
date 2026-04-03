@@ -13,7 +13,7 @@ class LaunchpadMessage extends Model
     public $timestamps = false;
 
     protected $fillable = [
-        'session_id',
+        'task_id',
         'role',
         'content',
         'step',
@@ -33,9 +33,9 @@ class LaunchpadMessage extends Model
         });
     }
 
-    public function session(): BelongsTo
+    public function task(): BelongsTo
     {
-        return $this->belongsTo(LaunchpadSession::class, 'session_id');
+        return $this->belongsTo(LaunchpadTask::class, 'task_id');
     }
 
     public function toClaudeFormat(): array
