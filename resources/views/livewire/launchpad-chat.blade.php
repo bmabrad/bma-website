@@ -57,6 +57,7 @@
     @unless($readOnly)
         <form wire:submit="sendMessage" class="flex gap-2 items-end" style="margin-top: 1em;">
             <textarea
+                id="chat-input"
                 wire:model="input"
                 placeholder=""
                 rows="2"
@@ -106,6 +107,12 @@
     scrollChat();
     window.addEventListener('scroll-chat', function() {
         setTimeout(scrollChat, 50);
+    });
+    window.addEventListener('focus-input', function() {
+        setTimeout(function() {
+            var ta = document.getElementById('chat-input');
+            if (ta) ta.focus();
+        }, 100);
     });
 
     // Auto-greeting: trigger the API call after the page has loaded

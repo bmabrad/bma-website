@@ -61,6 +61,7 @@ class LaunchpadChat extends Component
             $this->task->load('messages');
             $this->error = false;
             $this->dispatch('scroll-chat');
+            $this->dispatch('focus-input');
         } catch (ClaudeApiException $e) {
             $this->error = true;
         } finally {
@@ -102,6 +103,9 @@ class LaunchpadChat extends Component
             $service = app(ClaudeApiService::class);
             $response = $service->chat($this->task, $userInput);
 
+            // Check for buyer detail corrections and strip markers
+            $response = $this->applyDetailCorrections($response);
+
             $this->task->messages()->create([
                 'role' => 'assistant',
                 'content' => $response,
@@ -114,6 +118,7 @@ class LaunchpadChat extends Component
             $this->tryGeneratePlanPdf($response);
 
             $this->dispatch('scroll-chat');
+            $this->dispatch('focus-input');
         } catch (ClaudeApiException $e) {
             $this->error = true;
         } finally {
@@ -140,6 +145,28 @@ class LaunchpadChat extends Component
         $this->isStreaming = true;
 
         $this->js('$wire.fetchResponse("' . addslashes($lastUserMessage->content) . '")');
+    }
+
+    private function applyDetailCorrections(string $response): string
+    {
+        $updates = [];
+
+        if (preg_match('/\[UPDATE_NAME:(.+?)\]/', $response, $matches)) {
+            $updates['name'] = trim($matches[1]);
+            $response = str_replace($matches[0], '', $response);
+        }
+
+        if (preg_match('/\[UPDATE_EMAIL:(.+?)\]/', $response, $matches)) {
+            $updates['email'] = trim($matches[1]);
+            $response = str_replace($matches[0], '', $response);
+        }
+
+        if (! empty($updates)) {
+            $this->task->update($updates);
+            $this->task->refresh();
+        }
+
+        return trim($response);
     }
 
     private function tryGeneratePlanFromHistory(): void
